@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine 💖</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Poppins, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffd6e7, #ffeef6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      width: 360px;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .emoji {
+      font-size: 56px;
+    }
+
+    h2 {
+      margin: 12px 0 20px;
+    }
+
+    /* FIRST PAGE */
+    .buttons {
+      position: relative;
+      height: 80px;
+    }
+
+    button {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      font-size: 16px;
+      position: absolute;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+      left: 50px;
+      cursor: pointer;
+    }
+
+    #noBtn {
+      background: #e5e5e5;
+      color: #333;
+      right: 50px;
+      pointer-events: none;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #777;
+      margin-top: 10px;
+    }
+
+    /* RESULT PAGE */
+    .result {
+      display: none;
+    }
+
+    /* CONTINUOUS CAROUSEL */
+    .carousel {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      margin-top: 15px;
+    }
+
+    .track {
+      display: flex;
+      width: max-content;
+      animation: scroll 15s linear infinite;
+    }
+
+    .track img {
+      width: 120px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .track video {
+      width: 160px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-right: 12px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* CONFETTI */
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- AUDIO -->
+<audio id="celebrateAudio" src="sounds/celebration.mp3"></audio>
+
+<div class="card">
+
+  <!-- FIRST PAGE -->
+  <div id="question">
+    <div class="emoji">🐱💖</div>
+    <h2>Muffin💋 will you be my valentine?</h2>
+
+    <div class="buttons" id="area">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="hint">*Mudinja “No” potu paaru  😼*</div>
+  </div>
+
+  <!-- SECOND PAGE -->
+  <div class="result" id="result">
+    <div class="emoji">🎉💖</div>
+    <h2>Thaali katta theva kairuu...Ne dhan di En Uyir uh❤️🫂!!</h2>
+
+    <div class="carousel">
+      <div class="track">
+
+        <img src="images/img1.jpeg">
+        <img src="images/img2.jpeg">
+
+        <video autoplay muted loop playsinline>
+          <source src="images/img3.mp4" type="video/mp4">
+        </video>
+
+        <img src="images/img4.jpeg">
+        <img src="images/img6.jpeg">
+
+        <!-- DUPLICATES -->
+        <img src="images/img1.jpeg">
+        <img src="images/img2.jpeg">
+
+        <video autoplay muted loop playsinline>
+          <source src="images/img3.mp4" type="video/mp4">
+        </video>
+
+        <img src="images/img4.jpeg">
+        <img src="images/img6.jpeg">
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* NO button runaway */
+  document.getElementById("area").addEventListener("mousemove", () => {
+    document.getElementById("noBtn").style.transform =
+      `translate(${Math.random()*100 - 50}px, ${Math.random()*40 - 20}px)`;
+  });
+
+  /* CONFETTI SETUP */
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+
+  const colors = ["#ff4d6d", "#ffd166", "#06d6a0", "#118ab2", "#ef476f"];
+  let confetti = [];
+
+  function startConfetti() {
+    confetti = [];
+    for (let i = 0; i < 150; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 3 + 2
+      });
+    }
+
+    const interval = setInterval(() => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach(c => {
+        c.y += c.speed;
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.size, c.size);
+      });
+    }, 16);
+
+    setTimeout(() => clearInterval(interval), 4000);
+  }
+
+  /* YES CLICK */
+  document.getElementById("yesBtn").onclick = () => {
+    document.getElementById("question").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    // 🎉 Confetti
+    startConfetti();
+
+    // 🔊 Play audio for 4 seconds
+    const audio = document.getElementById("celebrateAudio");
+    audio.currentTime = 0;
+    audio.play();
+
+    setTimeout(() => {
+      audio.pause();
+      audio.currentTime = 0;
+    }, 4000);
+  };
+</script>
+
+</body>
+</html>
